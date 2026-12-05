@@ -13,6 +13,7 @@
 import "jsr:@std/dotenv@0.225.3/load";
 import { S3Client, PutObjectCommand } from "npm:@aws-sdk/client-s3@3.787.0";
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
+import { assertWordLimit } from "./word-count.ts";
 
 // --- env vars ---
 const S3_ACCOUNT_ID = Deno.env.get("S3_ACCOUNT_ID")!;
@@ -123,6 +124,7 @@ if (!input) {
 }
 
 const news = JSON.parse(input);
+assertWordLimit(news.content);
 
 // Screenshot + upload (non-blocking for insert)
 const imageName = await captureAndUploadScreenshot(news.url);

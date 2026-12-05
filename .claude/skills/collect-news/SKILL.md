@@ -87,6 +87,16 @@ allowed-tools: Bash(deno:*), WebFetch
 }
 ```
 
+### 2.5 字数自检（必做）
+
+content 上限 **200 字**，计数口径与 CMS 编辑器一致（`cms/src/pages/NewsEditor.tsx` 的 `countWords`）：每个汉字算 1，空格分隔的纯英文单词算 1，数字、标点、带数字的词（如 `v1alpha1`）不计。目测很容易低估，写完先跑：
+
+```bash
+deno run .claude/skills/collect-news/scripts/word-count.ts '<json>'
+```
+
+输出 `OVER` 就删减后重跑，直到 `OK`。优先砍介绍段里的罗列细节，保留点评的观点。`collect-news.ts` 和 `update-record.ts` 也会在截图前做同样校验，超限直接退出、不入库。
+
 ### 3. 截图 + 上传 + 入库
 
 在 `mcp-servers/` 目录下运行脚本，传入第 2 步生成的 JSON：
