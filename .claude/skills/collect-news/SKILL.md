@@ -15,7 +15,11 @@ allowed-tools: Bash(deno:*), WebFetch
 
 ### 1. 抓取网页内容
 
-使用 WebFetch 工具抓取 `https://r.jina.ai/<url>` 获取网页正文。
+```bash
+deno run -A .claude/skills/collect-news/scripts/fetch-page.ts <url>
+```
+
+GitHub 仓库走 `gh api`，输出元数据（star、许可证、建仓日期）和 README；其他网页走 trafilatura 提取正文。stderr 出现 `SHORT` 说明正文可能没提取全（多作者长文常见），改用 WebFetch 直接抓原 URL 兜底。不再使用 r.jina.ai。
 
 ### 2. 生成周报文案
 
