@@ -21,6 +21,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import NewsEditor from "./NewsEditor";
 import SelectionPanel from "./SelectionPanel";
@@ -63,9 +64,23 @@ export default function NewsList() {
 
   const { isPending: isTriggering, mutate: triggerBuild } = useMutation({
     mutationKey: ["trigger-build"],
-    mutationFn: () => {
-      return fetch(import.meta.env.VITE_TRIGGER_ENDPOINT, {
+    mutationFn: async () => {
+      const res = await fetch(import.meta.env.VITE_TRIGGER_ENDPOINT, {
         method: "POST",
+      });
+      // fetch 遇到 4xx/5xx 不会抛错；Cloudflare API 失败时 body 里是 success: false
+      const body = await res.json().catch(() => null);
+      if (!res.ok || body?.success === false) {
+        throw new Error(body?.errors?.[0]?.message ?? `HTTP ${res.status}`);
+      }
+    },
+    onSuccess: () => {
+      toast.success("已触发部署", { duration: 1500 });
+    },
+    onError: (err) => {
+      toast.error("触发部署失败，请重试", {
+        description: err.message,
+        duration: 4000,
       });
     },
   });
